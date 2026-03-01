@@ -9,13 +9,12 @@ async function run() {
   for (let seed = 61; seed <= 70; seed++) {
     const url = `https://sanand0.github.io/tdsdata/js_table/?seed=${seed}`;
 
-    await page.goto(url);
+    await page.goto(url, { waitUntil: "domcontentloaded" });
 
-    // 🔥 WAIT until table exists (critical)
-    await page.waitForSelector("table");
+    // 🔥 CRITICAL: wait for actual table cells
+    await page.waitForSelector("#table td");
 
-    // Extract all numbers from table cells
-    const numbers = await page.$$eval("table td", cells =>
+    const numbers = await page.$$eval("#table td", cells =>
       cells
         .map(td => parseInt(td.textContent.trim(), 10))
         .filter(n => !isNaN(n))
@@ -27,7 +26,6 @@ async function run() {
 
   await browser.close();
 
-  // EXACT format grader expects
   console.log("TOTAL_SUM=" + totalSum);
 }
 
